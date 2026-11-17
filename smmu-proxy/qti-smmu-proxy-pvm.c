@@ -257,6 +257,7 @@ static int smmu_proxy_map(struct device *client_dev, struct sg_table *proxy_iova
 	struct mem_buf_lend_kernel_arg arg = {0};
 	struct smmu_proxy_map_req *req;
 	struct smmu_proxy_map_resp *resp;
+	gh_memparcel_handle_t memparcel_hdl;
 	size_t size = 0;
 
 	ret = smmu_proxy_get_csf_version(&csf_version);
@@ -300,11 +301,12 @@ static int smmu_proxy_map(struct device *client_dev, struct sg_table *proxy_iova
 		req->acl_desc.acl_entries[i].perms = perms[i];
 	}
 
-	ret = mem_buf_dma_buf_get_memparcel_hdl(dmabuf, &req->hdl);
+	ret = mem_buf_dma_buf_get_memparcel_hdl(dmabuf, &memparcel_hdl);
 	if (ret) {
 		pr_err("%s: Failed to get memparcel handle rc: %d\n", __func__, ret);
 		goto free_buf;
 	}
+	req->hdl = memparcel_hdl;
 
 	ret = of_property_read_u32(client_dev->of_node,
 				   "qti,smmu-proxy-cb-id",
@@ -332,7 +334,7 @@ static int smmu_proxy_map(struct device *client_dev, struct sg_table *proxy_iova
 		goto free_buf;
 	}
 	ret = mem_buf_dma_buf_set_destructor_smmu_proxy(dmabuf, smmu_proxy_unmap,
-							(void *)(uintptr_t)req->hdl);
+							(void *)(uintptr_t)memparcel_hdl);
 	if (ret) {
 		pr_err_ratelimited("%s: Failed to set vmperm destructor, rc: %d\n",
 				   __func__, ret);
