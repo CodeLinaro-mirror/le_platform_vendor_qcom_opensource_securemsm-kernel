@@ -8,7 +8,8 @@
 
 #include <linux/types.h>
 
-#if !IS_ENABLED(CONFIG_QSEECOM) && !IS_ENABLED(CONFIG_ARCH_SA8155)
+#if (!IS_ENABLED(CONFIG_QSEECOM) && !IS_ENABLED(CONFIG_ARCH_SA8155)) || \
+	(IS_ENABLED(CONFIG_QSEECOM_COMPAT) && IS_ENABLED(CONFIG_QSEECOM_PROXY))
 int get_qseecom_kernel_fun_ops(void);
 #endif
 

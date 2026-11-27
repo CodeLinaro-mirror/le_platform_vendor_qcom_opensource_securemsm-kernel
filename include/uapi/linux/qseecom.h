@@ -7,7 +7,7 @@
 #ifndef _QSEECOM_H_
 #define _QSEECOM_H_
 
-#pragma message("Warning: This header file will be deprecated in future")
+/* Warning: This header file will be deprecated in future */
 
 #include <linux/types.h>
 #include <linux/ioctl.h>
@@ -54,7 +54,9 @@ struct qseecom_update_key_userinfo_req {
 	enum qseecom_key_management_usage_type usage;
 };
 
+#ifndef SHA256_DIGEST_LENGTH
 #define SHA256_DIGEST_LENGTH	(256/8)
+#endif
 /*
  * struct qseecom_save_partition_hash_req
  * @partition_id - partition id.
